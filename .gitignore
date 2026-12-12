@@ -1,0 +1,5 @@
+.venv/
+data/wspr/
+data/rbn/
+__pycache__/
+data/goes/*.nc

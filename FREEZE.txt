@@ -1,0 +1,93 @@
+FREEZE — ham-radio flare blackout census (WSPR + RBN), 2008–2026
+Frozen 2026-12-12, before any census query. Commit hash of this file = the pre-registration.
+
+What I had seen of the data before freezing:
+  (a) the data-scout probe of the single X9.3 flare of 2017-09-06 (the known positive control);
+  (b) while testing the query code, that same flare again (20 m, 10:00–15:00 UTC, 1–13 Sep 2017).
+No other flare and no reference day has been looked at.
+
+1. FLARE LIST (src/flares.py -> data/flares.csv)
+   - Source: NOAA/NCEI GOES XRS L2 flare summaries (xrsf-l2-flsum, science quality).
+     Peak XRS-B (0.1–0.8 nm) flux in W m^-2 on the science scale, i.e. no 0.7 factor for GOES 13–15.
+     Classes quoted on that scale; the old operational class is about 0.7×.
+   - Primary satellite by date: G14 2009-09-19..2010-04-07, G15 ..2020-03-04, G16 ..2025-04-07, G19 after.
+     Before 2009-09-19: NGDC operational text reports, flux / 0.7.
+   - Census set, seeded with numpy.random.default_rng(20261212):
+       (i)  every flare with peak flux >= 1e-5 (M1+), 2008-01-01 .. 2026-12-10   [~3,370]
+       (ii) 800 random flares with 1e-6 <= peak < 1e-5 (C class)
+       (iii) 300 random flares with 1e-7 <= peak < 1e-6 (B class)
+       (iv) CONTROL: 800 random quiet times, uniform over 2009-09-19..2026-12-10, at even minutes.
+            Quiet = no catalogued flare >= C1 whose [start, end] (end missing -> peak+60 min)
+            overlaps [t-70 min, t+200 min]. Pseudo-start = t-10 min, pseudo-peak = t.
+            Rejection-sample until 800 are found.
+
+2. WSPR DATA AND PATH SELECTION (src/wsprq.py)
+   - Source: wspr.rx on db1.wspr.live (ClickHouse mirror of WSPRnet), aggregated on the server.
+   - Keep spots with distance >= 300 km (skywave), bands 160/80/60/40/30/20/17/15/12/10 m.
+   - Sun: NOAA declination and equation-of-time approximation, per spot.
+     SZA computed at TX, at RX and at the great-circle midpoint.
+       DAY classes: all three SZA < 75 deg, binned by midpoint SZA:
+         D0 [0,30), D1 [30,45), D2 [45,60), D3 [60,75)
+       NIGHT (N): all three SZA > 105 deg     -> null control
+       X: anything else (terminator / mixed), reported but not used for any prediction
+   - Primary dayside group "DAY" = D0 + D1 + D2 (midpoint SZA < 60).
+   - Counts are per 2-minute bin (one WSPR cycle).
+
+3. WINDOWS AND BASELINES
+   - s = flare start, clipped to [peak-60, peak-2]; if start is missing, s = peak-10.
+   - Pre-flare window   P = [s-60, s-5) min.
+   - Effect window      W = [peak, peak+20) min.
+   - Recovery horizon   peak .. peak+180 min.
+   - Rate ratio         r = (spots in W / 20 min) / (spots in P / length P).
+   - Reference days: the same clock windows on days d-7..d-1 and d+1..d+7.
+     A reference day is valid only if no catalogued flare >= M1 overlaps [s-90, peak+180] on that day.
+     At least 3 valid reference days are required, otherwise the event is "no reference" and excluded.
+   - Blackout metric (primary):
+       D = 1 - r_event / median(r_ref)
+     D = 0 means no change; D = 1 means total blackout; D < 0 means more spots than expected.
+   - Measurable: spots in P >= 100 for that band and group on the event day, and the median over
+     reference days >= 100. Otherwise the band is unmeasured for that event.
+   - "Dark": D >= 0.5.
+   - Recovery time T_rec, only for events with D >= 0.5:
+       slide a 10-min window from the peak in 2-min steps; at each step take
+       (rate / rate_P) / median over reference days of the same quantity.
+       T_rec = minutes from peak to the start of the first window where this is >= 0.8.
+       Censored at 180 min.
+
+4. RBN (independent second instrument)
+   - Source: data.reversebeacon.net/rbn_history/YYYYMMDD.zip daily CSVs.
+   - Location: de_pfx and dx_pfx mapped to entity centroids via cty.dat (country-files.com).
+     This is coarse: one centroid for large countries.
+   - DAY: SZA < 60 at both centroids. NIGHT: SZA > 110 at both.
+   - Same windows, reference days, D, measurability threshold (>= 100 in P).
+   - Scope: all flares >= X1, plus 200 of the random quiet-time controls. Bands 40, 20, 15 m.
+
+5. ANALYSES AND PREDICTIONS (pass/fail stated now)
+   P1 dose-response: on 20 m DAY, over M1+ flares, Spearman(log10 peak flux, D) > 0.3 with p < 1e-6.
+   P2 frequency ordering: F50 (flux where a logistic regression of 1[D>=0.5] on log10 flux crosses 0.5,
+      fitted on all census flares B..X, DAY) increases with frequency across 80, 40, 30, 20, 17, 15, 10 m,
+      allowing at most one inversion between adjacent bands. A band whose fit does not cross 0.5 within
+      1e-7..1e-3 counts as "above range": consistent with ordering if all higher bands are also above range.
+   P3 absolute threshold: F50(20 m, DAY) lies in [1e-5, 3e-4] W m^-2 (science M1 .. X3).
+   P4 zenith angle: for 20 m, flares >= M5, median D in D0+D1 (SZA < 45) > median D in D3 (60–75),
+      one-sided Mann-Whitney p < 0.01.
+   P5 night null: flares >= X1, NIGHT group on 20 m and on 40 m: median D in [-0.1, 0.1], and not
+      different from the quiet-time control (two-sided Mann-Whitney p > 0.01).
+   P6 false positives: quiet-time controls, 20 m DAY: fraction with D >= 0.5 is < 5%.
+   P7 positive controls: these flares show D >= 0.5 on 20 m DAY
+      (or on 40 m DAY if 20 m is unmeasured; untestable if neither is measurable):
+        2017-09-06 12:02 (X9.3 op), 2017-09-10 16:06 (X8.2 op), 2024-05-14 16:51 (X8.7),
+        2024-10-03 12:18 (X9.0), 2011-08-09 ~08:05 (X6.9 op), 2013-05-13 16:05 (X2.8 op; Frissell 2014).
+   P8 recovery: among dark 20 m events, Spearman(T_rec, flare decay time end-peak) > 0 and
+      Spearman(T_rec, log10 flux) > 0, each with p < 0.01.
+   P9 RBN replication: X1+ flares measurable on 20 m in both networks: Spearman(D_WSPR, D_RBN) > 0.5,
+      and >= 80% of those >= X5 (science) are dark in RBN.
+
+   Exploratory (no pass/fail):
+   - comparison with the NOAA D-RAP highest-affected-frequency rule, HAF = 10 log10(Ix) + 65 MHz;
+   - small flares (< M1) that are dark, set against the P6 false-positive rate;
+   - D by latitude and by solar cycle;
+   - SNR changes of the surviving spots.
+
+6. PRIVACY: callsigns are public IDs, but only aggregates are published (counts per bin, band and class).
+   No per-callsign tables.
