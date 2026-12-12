@@ -170,7 +170,7 @@ sh src/get_cty.sh                       # prefix -> location table for RBN
 .venv/bin/python src/figures.py
 ```
 
-- **Server aggregates:** the per-event aggregates (2-min counts per band × SZA class, no callsigns; 1.5 GB) are in the Zenodo deposit as `wspr_agg.tar.gz` and `rbn_agg.tar.gz`. Unpack them into `data/` to re-run `compute.py` onwards without querying the servers.
+- **Server aggregates:** the per-event aggregates (2-min counts per band × SZA class, no callsigns) are in the Zenodo deposit as `wspr_agg.parquet` (360 MB, all events in one file; rows of the mixed day/night class 'X' are omitted because no analysis uses them) and `rbn_agg.tar.gz`. Run `src/unpack_wspr_agg.py wspr_agg.parquet` and untar `rbn_agg.tar.gz` into `data/`, then run `compute.py` onwards without querying the servers. This reproduces every measurable metric exactly.
 - **Metric table:** the per-event table is in the repo (`results/metrics_wspr.csv.gz`), so `analyze.py` runs directly.
 
 ## 6. Referee and next steps

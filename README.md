@@ -42,7 +42,7 @@ Details are in [REPORT.md](REPORT.md).
 ## Reproduce
 
 See REPORT.md §5. `src/analyze.py` re-runs every prediction from `results/metrics_wspr.csv.gz` in seconds.
-The 1.5 GB of per-event server aggregates are in the Zenodo deposit.
+The per-event server aggregates (360 MB, no callsigns) are in the Zenodo deposit; `src/unpack_wspr_agg.py` lays them out for `compute.py`.
 
 ## Credits
 
