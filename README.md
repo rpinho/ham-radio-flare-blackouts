@@ -1,5 +1,8 @@
 # How big does a solar flare have to be to black out shortwave radio?
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25127487.svg)](https://doi.org/10.5281/zenodo.25127487)
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
+
 A flare-by-flare census from amateur radio beacon reports (WSPR) and the Reverse Beacon Network, 2008–2026.
 
 Hobby radio stations around the world report every beacon they hear. The WSPR archive holds about 13 billion of these reports.
@@ -42,7 +45,7 @@ Details are in [REPORT.md](REPORT.md).
 ## Reproduce
 
 See REPORT.md §5. `src/analyze.py` re-runs every prediction from `results/metrics_wspr.csv.gz` in seconds.
-The per-event server aggregates (360 MB, no callsigns) are in the Zenodo deposit; `src/unpack_wspr_agg.py` lays them out for `compute.py`.
+The per-event server aggregates (360 MB, no callsigns) are in the [Zenodo deposit](https://doi.org/10.5281/zenodo.25127488); `src/unpack_wspr_agg.py` lays them out for `compute.py`.
 
 ## Credits
 
@@ -51,3 +54,7 @@ The per-event server aggregates (360 MB, no callsigns) are in the Zenodo deposit
 - **How it was made:** AI agents (Claude) did the analysis; I directed it.
 
 License: CC-BY-4.0.
+
+## Cite
+
+Pinho, R. (2026). *How big must a solar flare be to black out shortwave radio? A flare-by-flare census from amateur radio networks (WSPR, Reverse Beacon Network), 2008-2026* (v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.25127488 (all versions: https://doi.org/10.5281/zenodo.25127487)

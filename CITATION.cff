@@ -12,6 +12,7 @@ abstract: >-
   (1.3% false alarms on 20 m). Produced by AI agents under the author's
   direction and checked by a blind clean-room referee. Not peer-reviewed.
 type: dataset
+doi: "10.5281/zenodo.25127487"
 repository-code: "https://github.com/rpinho/ham-radio-flare-blackouts"
 date-released: "2026-12-12"
 version: "1.0.0"
@@ -30,3 +31,10 @@ keywords:
   - WSPR
   - Reverse Beacon Network
   - citizen science
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25127488"
+    description: "v1.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25127487"
+    description: "All versions (concept DOI)"
