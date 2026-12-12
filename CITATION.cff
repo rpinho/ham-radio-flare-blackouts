@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this census, please cite it as below, and credit WSPRnet/wspr.live, the Reverse Beacon Network and NOAA GOES for the data."
+title: "How big must a solar flare be to black out shortwave radio? A flare-by-flare census from amateur radio networks, 2008-2026"
+abstract: >-
+  Short-wave fadeout measured flare by flare from WSPR amateur beacon reports
+  (about 13 billion spots, wspr.live) and the Reverse Beacon Network: every M/X
+  flare in the NCEI science flare summary of the primary GOES satellite plus
+  random C, B and quiet-time samples (5,270 events, 3,599 flares measurable on
+  dayside paths). Analysis definitions and nine predictions were frozen before
+  the census; 8 passed. The 50%-blackout flux rises from 6.3e-6 W/m2 at 80 m to
+  1.9e-4 W/m2 at 10 m; nightside paths and random quiet times show no effect
+  (1.3% false alarms on 20 m). Produced by AI agents under the author's
+  direction and checked by a blind clean-room referee. Not peer-reviewed.
+type: dataset
+repository-code: "https://github.com/rpinho/ham-radio-flare-blackouts"
+date-released: "2026-12-12"
+version: "1.0.0"
+authors:
+  - family-names: Pinho
+    given-names: Ricardo
+    orcid: "https://orcid.org/0009-0006-2744-2599"
+license: CC-BY-4.0
+keywords:
+  - space weather
+  - solar flares
+  - short-wave fadeout
+  - ionosphere
+  - D region
+  - amateur radio
+  - WSPR
+  - Reverse Beacon Network
+  - citizen science

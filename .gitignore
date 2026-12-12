@@ -3,3 +3,10 @@ data/wspr/
 data/rbn/
 __pycache__/
 data/goes/*.nc
+CLEAN_ROOM/
+figures/run.log
+*.tar.gz
+LAUNCH_FACTS.md
+data/fetch_*.log
+referee_r1_*
+data/cty.dat

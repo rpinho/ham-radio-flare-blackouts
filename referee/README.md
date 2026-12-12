@@ -1,0 +1,23 @@
+# Referee record
+
+- **Round 1:** a blind clean-room referee (Claude Opus, empty identity, repository files only) ran on 2026-12-12.
+  - Prompt: `REFEREE_PROMPT_R1.txt`.
+  - Report: `REFEREE_REPORT_R1.md`.
+  - Its own scripts: `audit_scripts/`.
+  - Verdict: ACCEPT_WITH_EDITS, with no fatal issues.
+- **What the referee saw:** pre-edit results commit `f23be61`. That commit was later folded into this repository's second commit together with the edits below, so `f23be61` is not in the public history. The freeze commit `ca11318` is unchanged.
+- **Edits made in response:**
+  - **M1:** the frequency exponent is now reported as a range (1.1–1.6), with and without 80 m, and called exploratory. The narrow CI was dropped.
+  - **M2:** the completeness wording now reads "every M/X flare in the primary-GOES science flare summary", with the gap examples named.
+  - **M3:** the referee files are here; references to missing files were removed.
+  - **M4:** Squibb is dated 2015 and credited as the qualitative precedent.
+  - **M5:** the pre-registration scope is stated: text freeze, then code written and audited.
+  - **Minor points:**
+    - per-band false-positive rates;
+    - the quiet-time year mix;
+    - class labels;
+    - the 70× network growth (was "300-fold");
+    - the D-RAP SZA caveat;
+    - P5 wording;
+    - the PRIOR_ART additions;
+    - the untested storm confound.

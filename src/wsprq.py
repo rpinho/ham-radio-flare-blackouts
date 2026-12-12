@@ -7,7 +7,9 @@ Only skywave paths: distance >= 300 km.
 """
 import numpy as np, pandas as pd, requests, io, time, math
 
-URL = 'https://db1.wspr.live/'
+import itertools
+import os
+URLS = itertools.cycle([os.environ.get('WSPR_URL', 'https://db2.wspr.live/')])
 BANDS = {1: '160m', 3: '80m', 5: '60m', 7: '40m', 10: '30m', 14: '20m', 18: '17m', 21: '15m', 24: '12m', 28: '10m'}
 
 def sun(day):
@@ -52,7 +54,7 @@ def fetch(ranges, tries=5):
     q = sql(ranges)
     for k in range(tries):
         try:
-            r = requests.get(URL, params={"query": " ".join(q.split())}, timeout=300)
+            r = requests.get(next(URLS), params={"query": " ".join(q.split())}, timeout=300)
             if r.status_code == 200:
                 return pd.read_csv(io.StringIO(r.text), parse_dates=['t'])
             err = r.text[:300]
